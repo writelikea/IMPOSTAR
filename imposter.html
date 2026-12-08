@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>המתחזה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14172b;--card:#1f2347;--line:#343a6b;--ink:#f3f2ff;--mute:#a4a8d6;--lav:#c9c6ff;--yel:#ffd24a;--red:#ff4d6d;--ok:#4fe0a8;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+h1{font-size:2.6rem;font-weight:900;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:1.3rem;margin:0 0 12px;font-weight:800}
+p{color:var(--mute);line-height:1.6;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:1.05rem;color:var(--bg);background:var(--yel);width:100%;transition:transform .08s}
+button:active{transform:scale(.97)}
+button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.danger{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--lav);outline-offset:2px}
+.stack{display:grid;gap:10px;margin-top:6px}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:46px;height:46px;padding:0;font-size:1.5rem;background:var(--line);color:var(--ink)}
+.stepper b{font-size:1.6rem;min-width:28px;text-align:center}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:1rem}
+textarea{min-height:76px;resize:vertical}
+.names{display:grid;gap:8px}
+.seg{display:flex;gap:8px}
+.seg button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.seg button.on{background:var(--lav);color:var(--bg);border-color:var(--lav)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:block;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);color:var(--mute);font-weight:600}
+.chip input:checked+span{background:var(--lav);color:var(--bg);border-color:var(--lav)}
+.chip input:focus-visible+span{outline:3px solid var(--lav);outline-offset:2px}
+.toggle{display:flex;align-items:center;gap:10px;color:var(--ink);cursor:pointer}
+.toggle input{width:22px;height:22px;accent-color:var(--yel)}
+.center{text-align:center;padding-top:6vh}
+.big{font-size:2.4rem;font-weight:900;margin:10px 0 24px;word-break:break-word}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--line);color:var(--lav);font-weight:600;margin-bottom:6px}
+.role{border-radius:24px;padding:34px 18px;margin:18px 0 24px;border:2px solid var(--line);background:var(--card)}
+.role.crew{border-color:var(--ok)}
+.role.imp{border-color:var(--red);background:#3a1830}
+.role .small{color:var(--mute);font-weight:600}
+.role .word{font-size:3rem;font-weight:900;margin:8px 0;word-break:break-word}
+.role.imp .word{color:var(--red)}
+.who{font-size:1.3rem;margin:6px 0 0}
+.who b{color:var(--yel)}
+ul.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+ul.list li{padding:12px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);font-weight:600}
+ul.list li.imp{border-color:var(--red);color:var(--red)}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--yel)}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:700px){main{padding-top:48px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const WORDS={
+"מקומות":["חוף הים","בית חולים","שוק הכרמל","בית ספר","שדה תעופה","ספרייה","קולנוע","מסעדה","פארק שעשועים","תחנת רכבת","מדבר","מערה"],
+"אוכל":["פיצה","שקשוקה","סושי","חומוס","המבורגר","גלידה","פלאפל","שוקולד","פסטה","סלט","פנקייק","שווארמה"],
+"חפצים":["מטריה","משקפיים","מפתח","מצלמה","כיסא","שעון","מחשב נייד","תיק גב","מראה","פנס","מברשת שיניים","כדור"],
+"בעלי חיים":["פיל","פינגווין","חתול","דולפין","ג'ירפה","נחש","תוכי","קוף","כריש","ינשוף","צב","אריה"],
+"מקצועות":["רופא","טבח","טייס","שוטר","מורה","נגר","צלם","כבאי","עורך דין","ספר","חשמלאי","שחקן"],
+"סרטים ותרבות":["הארי פוטר","טיטניק","מלך האריות","שר הטבעות","פרוזן","מלחמת הכוכבים","אבטיח","אקדמיה לאמנויות","אירוויזיון","פורים","שבועות","פסטיבל"]
+};
+const CUSTOM="מילים משלי";
+const $=s=>document.querySelector(s);
+let S={scr:'setup',n:4,names:[],imp:1,cats:Object.keys(WORDS),custom:'',hint:true,
+ idx:0,shown:false,round:null,used:[],err:''};
+try{const sv=JSON.parse(localStorage.getItem('imposter')||'null');if(sv){S.n=sv.n||4;S.names=sv.names||[];S.imp=sv.imp||1;S.custom=sv.custom||'';if(sv.cats&&sv.cats.length)S.cats=sv.cats;S.hint=sv.hint!==false}}catch(e){}
+function save(){try{localStorage.setItem('imposter',JSON.stringify({n:S.n,names:S.names,imp:S.imp,custom:S.custom,cats:S.cats,hint:S.hint}))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+function customList(){return S.custom.split(/[\n,،]+/).map(x=>x.trim()).filter(Boolean)}
+function pool(){
+ const p=[];
+ S.cats.forEach(c=>{if(c===CUSTOM)customList().forEach(w=>p.push({w,c:CUSTOM}));else WORDS[c].forEach(w=>p.push({w,c}))});
+ return p;
+}
+function newRound(){
+ let p=pool();
+ if(!p.length){S.err='בחרו לפחות קטגוריה אחת (או הוסיפו מילים משלכם).';return false}
+ let fresh=p.filter(x=>!S.used.includes(x.w));
+ if(!fresh.length){S.used=[];fresh=p}
+ const pick=fresh[rnd(fresh.length)];
+ S.used.push(pick.w);
+ const ids=[...Array(S.n).keys()];
+ const imps=[];
+ while(imps.length<S.imp){imps.push(ids.splice(rnd(ids.length),1)[0])}
+ S.round={word:pick.w,cat:pick.c,imps,starter:rnd(S.n)};
+ S.idx=0;S.shown=false;S.scr='pass';S.err='';
+ return true;
+}
+function setN(n){
+ S.n=Math.max(3,Math.min(10,n));
+ if(S.n<5)S.imp=1;
+ while(S.names.length<S.n)S.names.push('');
+ save();render();
+}
+function readNames(){
+ document.querySelectorAll('.nm').forEach(i=>S.names[+i.dataset.i]=i.value);
+ const c=$('#custom');if(c)S.custom=c.value;
+}
+function start(){
+ readNames();
+ for(let i=0;i<S.n;i++)if(!S.names[i].trim())S.names[i]='שחקן '+(i+1);
+ const seen=new Set();
+ for(let i=0;i<S.n;i++){
+  const k=S.names[i].trim();
+  if(seen.has(k)){S.err='יש שני שחקנים עם אותו שם: '+k;render();return}
+  seen.add(k);S.names[i]=k;
+ }
+ save();S.used=[];
+ if(!newRound()){render();return}
+ render();
+}
+const nm=i=>esc(S.names[i]);
+function render(){
+ const a=$('#app');
+ if(S.scr==='setup')a.innerHTML=setupView();
+ else if(S.scr==='pass')a.innerHTML=passView();
+ else if(S.scr==='talk')a.innerHTML=talkView();
+ else a.innerHTML=resultView();
+ window.scrollTo(0,0);
+}
+function setupView(){
+ while(S.names.length<S.n)S.names.push('');
+ const inputs=Array.from({length:S.n},(_,i)=>`<input class="nm" type="text" maxlength="14" data-i="${i}" placeholder="שחקן ${i+1}" value="${esc(S.names[i]||'')}" aria-label="שם שחקן ${i+1}">`).join('');
+ const cats=[...Object.keys(WORDS),CUSTOM].map(c=>`<label class="chip"><input type="checkbox" value="${esc(c)}" ${S.cats.includes(c)?'checked':''} onchange="toggleCat(this)"><span>${esc(c)}</span></label>`).join('');
+ return `<h1>המתחזה</h1><p>כולם מקבלים את אותה מילה סודית, חוץ מהמתחזה. מצאו אותו בלי לחשוף את המילה.</p>
+ <div class="card"><div class="row"><h2>כמה שחקנים?</h2>
+ <div class="stepper"><button aria-label="פחות" onclick="readNames();setN(S.n-1)">−</button><b>${S.n}</b><button aria-label="יותר" onclick="readNames();setN(S.n+1)">+</button></div></div>
+ <div class="names">${inputs}</div></div>
+ <div class="card"><h2>כמה מתחזים?</h2><div class="seg">
+ <button class="${S.imp===1?'on':''}" onclick="readNames();S.imp=1;save();render()">מתחזה אחד</button>
+ <button class="${S.imp===2?'on':''}" ${S.n<5?'disabled':''} onclick="readNames();S.imp=2;save();render()">שני מתחזים</button></div>
+ ${S.n<5?'<p style="margin:10px 0 0;font-size:.9rem">שני מתחזים זמינים מ-5 שחקנים.</p>':''}
+ <label class="toggle" style="margin-top:14px"><input type="checkbox" ${S.hint?'checked':''} onchange="S.hint=this.checked;save()"> המתחזה רואה רמז קטגוריה</label></div>
+ <div class="card"><h2>קטגוריות</h2><div class="chips">${cats}</div>
+ ${S.cats.includes(CUSTOM)?`<p style="margin:12px 0 6px">הוסיפו מילים, מופרדות בפסיק או בשורה חדשה:</p><textarea id="custom" placeholder="למשל: ספא, פיקניק, משחק קלפים">${esc(S.custom)}</textarea>`:''}</div>
+ <div class="err" role="alert">${esc(S.err)}</div>
+ <button onclick="start()">התחילו משחק</button>`;
+}
+function toggleCat(el){
+ readNames();
+ if(el.checked){if(!S.cats.includes(el.value))S.cats.push(el.value)}
+ else S.cats=S.cats.filter(c=>c!==el.value);
+ save();render();
+}
+function dots(){return `<div class="dots" aria-hidden="true">${Array.from({length:S.n},(_,i)=>`<i class="${i<S.idx||(i===S.idx&&S.shown)?'d':''}"></i>`).join('')}</div>`}
+function passView(){
+ const i=S.idx,r=S.round,last=i===S.n-1;
+ if(!S.shown)return `<div class="center">${dots()}<span class="badge">השחקן ${i+1} מתוך ${S.n}</span>
+ <p class="who">העבירו את המכשיר ל</p><div class="big">${nm(i)}</div>
+ <p>רק ${nm(i)} מסתכל/ת על המסך.</p>
+ <button onclick="S.shown=true;render()">הצג את התפקיד שלי</button></div>`;
+ const isImp=r.imps.includes(i);
+ const body=isImp
+ ?`<div class="role imp"><div class="small">התפקיד שלך</div><div class="word">המתחזה</div>
+ <div class="small">${S.hint?'הקטגוריה: <b>'+esc(r.cat)+'</b>':'אין לך מילה. תתערבו בשיחה.'}</div></div>`
+ :`<div class="role crew"><div class="small">המילה הסודית</div><div class="word">${esc(r.word)}</div>
+ <div class="small">קטגוריה: ${esc(r.cat)}</div></div>`;
+ const label=last?'הסתר והתחילו לשוחח':'הסתר והעבר ל'+nm(i+1);
+ return `<div class="center">${dots()}<span class="badge">${nm(i)}</span>${body}
+ <button onclick="hideNext()">${label}</button></div>`;
+}
+function hideNext(){
+ S.shown=false;
+ if(S.idx>=S.n-1)S.scr='talk';else S.idx++;
+ render();
+}
+function talkView(){
+ const r=S.round;
+ return `<div class="center"><span class="badge">סיבוב דיון</span>
+ <p class="who">מתחיל/ה:</p><div class="big">${nm(r.starter)}</div>
+ <p>כל שחקן אומר מילה או משפט קצר שקשור למילה, בתורו. אחרי כמה סבבים מצביעים מי המתחזה.</p>
+ <div class="stack"><button onclick="S.scr='result';render()">חשוף מי המתחזה</button>
+ <button class="sec" onclick="newRound();render()">החלף מילה</button></div></div>`;
+}
+function resultView(){
+ const r=S.round;
+ const list=S.names.slice(0,S.n).map((n,i)=>`<li class="${r.imps.includes(i)?'imp':''}">${esc(n)}${r.imps.includes(i)?' · המתחזה':''}</li>`).join('');
+ return `<div class="center" style="padding-top:2vh"><span class="badge">החשיפה</span>
+ <p class="who">${r.imps.length>1?'המתחזים היו':'המתחזה היה'}</p>
+ <div class="big" style="color:var(--red)">${r.imps.map(nm).join(' ו')}</div>
+ <p>המילה הסודית הייתה <b style="color:var(--ink)">${esc(r.word)}</b> (${esc(r.cat)})</p>
+ <div class="card" style="text-align:right"><ul class="list">${list}</ul></div>
+ <div class="stack"><button onclick="newRound();render()">סיבוב חדש עם מילה חדשה</button>
+ <button class="sec" onclick="S.scr='setup';render()">שינוי הגדרות ושחקנים</button></div></div>`;
+}
+render();
+</script>
+</body>
+</html>
